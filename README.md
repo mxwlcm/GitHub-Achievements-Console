@@ -19,17 +19,19 @@
 - Token 只显示“已配置 / 未配置”，不显示明文
 - 内置 SQLite 持久化，配置、开关、运行记录和日志保存在数据卷中
 
-## 支持的成就
+## 可获得徽章与等级
 
-| 成就 | 自动执行 | 说明 |
-|---|---:|---|
-| Pull Shark | 是 | 创建并合并 Pull Request |
-| Pair Extraordinaire | 是 | 创建带 `Co-authored-by:` 的提交并合并 PR |
-| Galaxy Brain | 是 | 创建 Q&A 讨论、回答问题并采纳答案 |
-| Quickdraw | 是 | 创建 Issue 并在 5 分钟内关闭 |
-| YOLO | 是 | 不经审查直接合并 PR |
-| Starstruck | 是 | 页面开关控制，手动点亮目标仓库 Star，已点亮自动跳过 |
-| Public Sponsor | 否 | 需要通过 GitHub Sponsors 手动赞助 |
+| 视觉 | 成就 | 等级 | 如何触发 |
+|---|---|---|---|
+| <img src="https://github.githubassets.com/assets/quickdraw-default-39c6aec8ff89.png" width="36" align="top" /> | **快速射击**<br>Quickdraw | 单人 | 在创建后 5 分钟内关闭问题或 PR。 |
+| <img src="https://github.githubassets.com/assets/yolo-default-be0bbff04951.png" width="36" align="top" /> | **YOLO** | 单人 | 在没有代码审查的情况下合并拉取请求。 |
+| <img src="https://github.githubassets.com/assets/pair-extraordinaire-default-579438a20e01.png" width="36" align="top" /> | **绝佳搭档**<br>Pair Extraordinaire | 基础： 1 · 青铜： 10 · 白银： 24 · 黄金： 48 | 合并包含有效 `Co-authored-by:` Git 尾注的提交的 PR。 |
+| <img src="https://github.githubassets.com/assets/galaxy-brain-gold-9c2c03fd1acf.png" width="36" align="top" /> | **银河大脑**<br>Galaxy Brain | 基础： 2 · 青铜： 8 · 白银： 16 · 黄金： 32 | 将您的回复标记为 Accepted Answer，用于问答讨论。 |
+| <img src="https://github.githubassets.com/assets/pull-shark-default-498c279a747d.png" width="36" align="top" /> | **拉鲨**<br>Pull Shark | 基础： 2 · 青铜： 16 · 白银： 128 · 黄金： 1024 | 将合并请求合并到仓库的默认分支。 |
+| <img src="https://github.githubassets.com/assets/public-sponsor-default-9fa68986b057.png" width="36" align="top" /> | **公共赞助商**<br>Public Sponsor | 单人 | 通过 [GitHub Sponsors](https://github.com/sponsors) 赞助任何开源开发者或组织。 |
+| <img src="https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png" width="36" align="top" /> | **星光熠熠**<br>Starstruck | 基础： 16 · 青铜： 128 · 白银： 512 · 黄金： 4096 | 从独特的用户的公共仓库中赚取星标。 |
+
+> 控制台中除公共赞助商需手动完成外，其余成就均可自动执行；星光熠熠由页面开关控制，点击"立即执行"点亮目标仓库 Star（已点亮自动跳过）。
 
 ## 目录结构
 
