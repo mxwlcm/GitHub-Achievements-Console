@@ -92,7 +92,7 @@ ACHIEVEMENTS: List[Dict] = [
     {
         "id": "starstruck",
         "name": "Starstruck",
-        "short": "公开仓库获得不同用户的 Star，需真实社区行为。",
+        "short": "后台静默点亮目标仓库 Star，已点亮则自动跳过。",
         "icon": "https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png",
         "tiers": [
             {"tier": "Base", "threshold": 16},
@@ -101,8 +101,8 @@ ACHIEVEMENTS: List[Dict] = [
             {"tier": "Gold", "threshold": 4096},
         ],
         "default_interval": 1440,
-        "default_count": 0,
-        "manual": True,
+        "default_count": 1,
+        "manual": False,
     },
     {
         "id": "public-sponsor",
@@ -363,6 +363,56 @@ def _run_galaxy(job: Dict, log: Callable[[str], None]) -> str:
     return f"已完成 {done} 组 Q&A 回答采纳"
 
 
+def _http_status(url: str, token: str, method: str = "GET") -> int:
+    """Return the HTTP status code, treating 204/404 as valid answers."""
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "achievements-playground-docker-panel",
+        "Content-Length": "0",
+    }
+    req = urllib.request.Request(url, data=None, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            return response.status
+    except urllib.error.HTTPError as exc:
+        if exc.code in (204, 404):
+            return exc.code
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="replace")[:600]
+        except Exception:
+            pass
+        raise JobError(f"GitHub HTTP {exc.code}: {detail}") from exc
+    except Exception as exc:
+        raise JobError(f"GitHub 请求失败: {exc}") from exc
+
+
+def _run_starstruck(job: Dict, log: Callable[[str], None]) -> str:
+    token = token_from_env(job.get("token_env"), "主账号 Token")
+    owner = (job.get("owner") or "").strip()
+    repo = (job.get("repo") or "").strip()
+    if not owner or not repo:
+        raise JobError("Starstruck 需要配置目标仓库 owner / repo")
+
+    # 控制台本身不发送任何通知，过程只写进运行记录。
+    # 先查当前账号是否已经点亮该仓库（204=已点亮 / 404=未点亮），已点亮就跳过。
+    star_url = f"{GITHUB_API}/user/starred/{owner}/{repo}"
+    log_line(log, f"检查是否已点亮：{owner}/{repo}")
+    status = _http_status(star_url, token, "GET")
+    if status == 204:
+        log_line(log, f"账号已点亮 {owner}/{repo}，跳过（不重复点亮）")
+        return f"已点亮 {owner}/{repo}，跳过"
+
+    log_line(log, f"开始点亮 Star：{owner}/{repo}")
+    status = _http_status(star_url, token, "PUT")
+    if status != 204:
+        raise JobError(f"点亮 Star 失败，HTTP {status}")
+    log_line(log, f"已点亮 Star：{owner}/{repo}")
+    return f"已点亮 Star（{owner}/{repo}）"
+
+
 def run_job(job: Dict, log: Callable[[str], None]) -> str:
     achievement_id = job.get("achievement_id")
     achievement = ACHIEVEMENT_MAP.get(achievement_id)
@@ -384,6 +434,8 @@ def run_job(job: Dict, log: Callable[[str], None]) -> str:
         result = _run_quickdraw(job, log)
     elif achievement_id == "galaxy-brain":
         result = _run_galaxy(job, log)
+    elif achievement_id == "starstruck":
+        result = _run_starstruck(job, log)
     else:
         raise JobError(f"成就 {achievement_id} 暂无执行器")
 

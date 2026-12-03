@@ -297,8 +297,10 @@ def scheduler_loop() -> None:
                 ).fetchall()
             for row in rows:
                 job = dict(row)
-                achievement = jobs.ACHIEVEMENT_MAP.get(job.get("achievement_id"))
-                if not achievement or achievement.get("manual"):
+                achievement_id = job.get("achievement_id")
+                achievement = jobs.ACHIEVEMENT_MAP.get(achievement_id)
+                # Starstruck 只由页面开关 + 立即执行触发，不进入后台自动调度。
+                if not achievement or achievement.get("manual") or achievement_id == "starstruck":
                     continue
                 create_run(job, source="schedule")
         except Exception:

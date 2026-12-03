@@ -28,7 +28,7 @@
 | Galaxy Brain | 是 | 创建 Q&A 讨论、回答问题并采纳答案 |
 | Quickdraw | 是 | 创建 Issue 并在 5 分钟内关闭 |
 | YOLO | 是 | 不经审查直接合并 PR |
-| Starstruck | 否 | 需要真实用户给公开仓库加 Star |
+| Starstruck | 是 | 页面开关控制，手动点亮目标仓库 Star，已点亮自动跳过 |
 | Public Sponsor | 否 | 需要通过 GitHub Sponsors 手动赞助 |
 
 ## 目录结构

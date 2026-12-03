@@ -143,10 +143,11 @@ http://服务器IP:8080
 | Galaxy Brain | 是 | GraphQL 创建讨论、回答并标记 Accepted Answer |
 | Quickdraw | 是 | 创建 Issue 并在 3 秒后关闭，逻辑来自 `quickdraw.sh` |
 | YOLO | 是 | 创建并直接合并 PR，不请求 review |
-| Starstruck | 否 | 需要真实社区用户 Star，不能自动伪造 |
+| Starstruck | 是 | 页面开关控制，手动点亮目标仓库 Star，已点亮自动跳过 |
 | Public Sponsor | 否 | 需要在 GitHub Sponsors 页面手动赞助 |
 
-> Starstruck 和 Public Sponsor 已移除开关，卡片只提供“查看说明”弹窗；调度器不会执行它们。
+> Public Sponsor 是手动成就，卡片不执行自动调度；调度器不会执行它。
+> Starstruck 不进入后台自动调度，只在页面开关开启后点“立即执行”时运行。
 
 ---
 

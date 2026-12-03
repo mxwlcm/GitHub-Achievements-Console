@@ -205,7 +205,7 @@ function renderCards() {
             <p>${escapeHtml(achievement.short)}</p>
           </div>
           ${achievement.manual ? '' : `
-          <label class="switch" title="开启 / 关闭自动执行">
+          <label class="switch" title="${achievement.id === 'starstruck' ? '开启 / 关闭静默点亮 Star' : '开启 / 关闭自动执行'}">
             <input type="checkbox" data-toggle="${escapeHtml(achievement.id)}" ${job.enabled ? 'checked' : ''} />
             <span class="slider"></span>
           </label>
