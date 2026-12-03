@@ -282,7 +282,7 @@ docker compose down
 ## 8. 安全建议
 
 1. `ACCESS_PASSWORD` 必须改成强密码。
-2. 不要把 `.env` 提交到 Git。
+2. 本仓库不会保存你的Token。
 3. 不建议把面板直接裸奔在公网，最好配合安全组白名单或反代 HTTPS。
 4. 自动化完成后及时在 GitHub 撤销不再使用的 Token。
 5. 之前在聊天里粘贴过的 Token 应视为已泄露，重新生成并撤销旧 Token。

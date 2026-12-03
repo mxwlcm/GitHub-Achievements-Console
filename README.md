@@ -2,7 +2,7 @@
 
 一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 `achievements-playground` 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
 
-> Token 只从容器环境变量读取，不写入数据库、页面或日志。`.env` 默认不会提交到 Git。
+> Token 只从容器环境变量读取，不写入数据库、页面或日志。本仓库不会保存你的Token。
 
 ## 页面预览
 
@@ -67,7 +67,7 @@ http://服务器IP:8080
 
 ## 安全说明
 
-- 不要把填写后的 `.env` 提交到 Git。
+- 本仓库不会保存你的Token。
 - `.env.example` 是公开模板，不包含真实 Token。
 - GitHub Token 建议使用 Classic PAT，并设置 `repo` 权限。
 - 自动化完成后，建议撤销不再使用的 Token。
