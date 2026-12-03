@@ -92,7 +92,7 @@ ACHIEVEMENTS: List[Dict] = [
     {
         "id": "starstruck",
         "name": "Starstruck",
-        "short": "后台静默点亮目标仓库 Star，已点亮则自动跳过。",
+        "short": "公开仓库获得不同用户的 Star，需真实社区行为。",
         "icon": "https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png",
         "tiers": [
             {"tier": "Base", "threshold": 16},
@@ -101,8 +101,8 @@ ACHIEVEMENTS: List[Dict] = [
             {"tier": "Gold", "threshold": 4096},
         ],
         "default_interval": 1440,
-        "default_count": 1,
-        "manual": False,
+        "default_count": 0,
+        "manual": True,
     },
     {
         "id": "public-sponsor",
@@ -113,6 +113,16 @@ ACHIEVEMENTS: List[Dict] = [
         "default_interval": 1440,
         "default_count": 0,
         "manual": True,
+    },
+    {
+        "id": "light-up-repo",
+        "name": "点亮本仓库",
+        "short": "一键点亮本开源仓库 GitHub-Achievements-Console 的 Star，已点亮自动跳过。",
+        "icon": "https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png",
+        "tiers": [{"tier": "Default", "threshold": 1}],
+        "default_interval": 1440,
+        "default_count": 1,
+        "manual": False,
     },
 ]
 
@@ -389,15 +399,8 @@ def _http_status(url: str, token: str, method: str = "GET") -> int:
         raise JobError(f"GitHub 请求失败: {exc}") from exc
 
 
-def _run_starstruck(job: Dict, log: Callable[[str], None]) -> str:
-    token = token_from_env(job.get("token_env"), "主账号 Token")
-    owner = (job.get("owner") or "").strip()
-    repo = (job.get("repo") or "").strip()
-    if not owner or not repo:
-        raise JobError("Starstruck 需要配置目标仓库 owner / repo")
-
-    # 控制台本身不发送任何通知，过程只写进运行记录。
-    # 先查当前账号是否已经点亮该仓库（204=已点亮 / 404=未点亮），已点亮就跳过。
+def _star_repo_once(token: str, owner: str, repo: str, log: Callable[[str], None]) -> str:
+    """点亮一次 Star：已点亮（204）自动跳过，未点亮（404）执行 PUT 点亮。"""
     star_url = f"{GITHUB_API}/user/starred/{owner}/{repo}"
     log_line(log, f"检查是否已点亮：{owner}/{repo}")
     status = _http_status(star_url, token, "GET")
@@ -411,6 +414,14 @@ def _run_starstruck(job: Dict, log: Callable[[str], None]) -> str:
         raise JobError(f"点亮 Star 失败，HTTP {status}")
     log_line(log, f"已点亮 Star：{owner}/{repo}")
     return f"已点亮 Star（{owner}/{repo}）"
+
+
+def _run_light_up_repo(job: Dict, log: Callable[[str], None]) -> str:
+    token = token_from_env(job.get("token_env"), "主账号 Token")
+    # 目标固定为本开源仓库，可用环境变量覆盖。
+    owner = os.getenv("STARSTRUCK_REPO_OWNER", "mxwlcm").strip()
+    repo = os.getenv("STARSTRUCK_REPO_NAME", "GitHub-Achievements-Console").strip()
+    return _star_repo_once(token, owner, repo, log)
 
 
 def run_job(job: Dict, log: Callable[[str], None]) -> str:
@@ -434,8 +445,8 @@ def run_job(job: Dict, log: Callable[[str], None]) -> str:
         result = _run_quickdraw(job, log)
     elif achievement_id == "galaxy-brain":
         result = _run_galaxy(job, log)
-    elif achievement_id == "starstruck":
-        result = _run_starstruck(job, log)
+    elif achievement_id == "light-up-repo":
+        result = _run_light_up_repo(job, log)
     else:
         raise JobError(f"成就 {achievement_id} 暂无执行器")
 
