@@ -31,7 +31,8 @@
 | <img src="https://github.githubassets.com/assets/public-sponsor-default-9fa68986b057.png" width="36" align="top" /> | **公共赞助商**<br>Public Sponsor | 单人 | 通过 [GitHub Sponsors](https://github.com/sponsors) 赞助任何开源开发者或组织。 |
 | <img src="https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png" width="36" align="top" /> | **星光熠熠**<br>Starstruck | 基础： 16 · 青铜： 128 · 白银： 512 · 黄金： 4096 | 从独特的用户的公共仓库中赚取星标。 |
 
-> 控制台中除公共赞助商需手动完成外，其余成就均可自动执行；星光熠熠由页面开关控制，点击"立即执行"点亮**本开源仓库**的 Star（已点亮自动跳过）。
+> 控制台中，公共赞助商 Public Sponsor 与星光熠熠 Starstruck 需手动完成，其余成就均可自动执行。
+> 星光熠熠 Starstruck 点亮的是本开源仓库 [mxwlcm/GitHub-Achievements-Console](https://github.com/mxwlcm/GitHub-Achievements-Console)：由页面开关控制，点击"立即执行"点亮 Star，已点亮自动跳过。
 
 ## 目录结构
 

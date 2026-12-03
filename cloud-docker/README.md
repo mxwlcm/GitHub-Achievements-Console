@@ -143,11 +143,11 @@ http://服务器IP:8080
 | Galaxy Brain | 是 | GraphQL 创建讨论、回答并标记 Accepted Answer |
 | Quickdraw | 是 | 创建 Issue 并在 3 秒后关闭，逻辑来自 `quickdraw.sh` |
 | YOLO | 是 | 创建并直接合并 PR，不请求 review |
-| Starstruck | 是 | 页面开关控制，手动点亮目标仓库 Star，已点亮自动跳过 |
+| Starstruck | 手动 | 页面开关控制，手动点亮本开源仓库 [mxwlcm/GitHub-Achievements-Console](https://github.com/mxwlcm/GitHub-Achievements-Console) 的 Star，已点亮自动跳过 |
 | Public Sponsor | 否 | 需要在 GitHub Sponsors 页面手动赞助 |
 
-> Public Sponsor 是手动成就，卡片不执行自动调度；调度器不会执行它。
-> Starstruck 不进入后台自动调度，只在页面开关开启后点“立即执行”时运行。
+> Public Sponsor 与 Starstruck 都是手动成就，调度器不会自动执行它们。
+> Starstruck 点亮的是本开源仓库 [mxwlcm/GitHub-Achievements-Console](https://github.com/mxwlcm/GitHub-Achievements-Console)：页面开关开启后点“立即执行”运行一次。
 
 ---
 
