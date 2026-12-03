@@ -1,6 +1,6 @@
 # achievements-playground Docker 云端控制台
 
-把 [Nitrovinzleo/achievements-playground](https://github.com/Nitrovinzleo/achievements-playground) 改造成适合云服务器长期运行的 Docker 版本：
+把 <a href="https://github.com/Nitrovinzleo/achievements-playground" target="_blank" rel="noopener noreferrer">Nitrovinzleo/achievements-playground</a> 改造成适合云服务器长期运行的 Docker 版本：
 
 - Python 标准库后端 + SQLite 持久化，无需额外 pip 依赖
 - 中文可视化页面，按成就展示卡片、开关、执行按钮、配置和运行日志
