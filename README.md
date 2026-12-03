@@ -1,4 +1,4 @@
-# GitHub Achievements Console
+# GitHub 成就控制台
 
 一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 `achievements-playground` 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
 
@@ -15,7 +15,7 @@
 - 每个成就独立配置目标仓库、Token 环境变量名、执行间隔和数量
 - 支持手动执行和定时调度
 - 支持运行记录，每个成就只显示最近 100 条
-- “全部档案成功次数”独立累计，不受运行记录清理影响
+-“全部档案成功次数”独立累计，不受运行记录清理影响
 - Token 只显示“已配置 / 未配置”，不显示明文
 - 内置 SQLite 持久化，配置、开关、运行记录和日志保存在数据卷中
 
@@ -23,8 +23,8 @@
 
 | 成就 | 自动执行 | 说明 |
 |---|---:|---|
-| Pull Shark | 是 | 创建并合并 Pull Request |
-| Pair Extraordinaire | 是 | 创建带 `Co-authored-by:` 的提交并合并 PR |
+| 拉取鲨鱼 | 是 | 创建并合并拉取请求 |
+| 杰出配对 | 是 | 创建带 ` 共同作者：` 的提交并合并 PR |
 | Galaxy Brain | 是 | 创建 Q&A 讨论、回答问题并采纳答案 |
 | Quickdraw | 是 | 创建 Issue 并在 5 分钟内关闭 |
 | YOLO | 是 | 不经审查直接合并 PR |
@@ -67,7 +67,7 @@ http://服务器IP:8080
 
 ## 安全说明
 
-- 不要把填写后的 `.env` 提交到 Git。
+- 本仓库不会获取你的 `Token` 。
 - `.env.example` 是公开模板，不包含真实 Token。
 - GitHub Token 建议使用 Classic PAT，并设置 `repo` 权限。
 - 自动化完成后，建议撤销不再使用的 Token。
