@@ -1,6 +1,6 @@
 # GitHub Achievements Console
 
-一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 `achievements-playground` 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
+一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 [achievements-playground](https://github.com/Nitrovinzleo/achievements-playground) 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
 
 > Token 只从容器环境变量读取，不写入数据库、页面或日志。本仓库不会保存你的Token。
 
