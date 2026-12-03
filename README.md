@@ -53,12 +53,20 @@
 ## 快速部署
 
 ```bash
+cp cloud-docker/.env.example cloud-docker/.env
+# 编辑 cloud-docker/.env，填写 ACCESS_PASSWORD、MX_PAT、FRIEND_PAT
+bash deploy.sh   # 一键停止 + 重建 + 启动，无需进入 cloud-docker 目录
+```
+
+也可以手动执行：
+
+```bash
 cd cloud-docker
-cp .env.example .env
-# 编辑 .env，填写 ACCESS_PASSWORD、MX_PAT、FRIEND_PAT
 docker compose down
 docker compose up -d --build
 ```
+
+日常更新代码后，只需重新执行 `bash deploy.sh` 即可。
 
 浏览器访问：
 
