@@ -539,6 +539,10 @@ class Handler(BaseHTTPRequestHandler):
             if not job:
                 self._send_error("任务不存在", 404)
                 return
+            # 点亮本仓库：每个账号每次部署仅允许执行一次。
+            if achievement_id == "light-up-repo" and int(job.get("success_count") or 0) >= 1:
+                self._send_error("该账号已点亮过本仓库，每个账号每次部署只能点击一次", 409)
+                return
             run_id = create_run(job, source="manual")
             if run_id is None:
                 self._send_error("该任务正在执行中", 409)
