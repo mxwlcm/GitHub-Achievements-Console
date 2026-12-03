@@ -190,6 +190,8 @@ button { cursor: pointer; }
 
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: linear-gradient(160deg, var(--panel-2), var(--panel));
@@ -268,7 +270,7 @@ button { cursor: pointer; }
   border: 1px solid rgba(110,168,255,0.14);
 }
 
-.card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
 .card-actions .btn { flex: 1 1 auto; min-width: 84px; padding: 8px 7px; font-size: 12px; }
 
 .history-table-wrap {
