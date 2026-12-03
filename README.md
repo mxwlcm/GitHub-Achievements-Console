@@ -40,6 +40,7 @@
 .
 ├── assets/                  截图资源
 ├── scripts/                 原仓库脚本，Docker 构建时需要
+├── deploy.sh                一键部署脚本（bash deploy.sh）
 └── cloud-docker/            Docker 控制台源码
     ├── Dockerfile
     ├── docker-compose.yml
