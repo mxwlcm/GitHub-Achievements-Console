@@ -90,6 +90,26 @@ ACHIEVEMENTS: List[Dict] = [
         "manual": False,
     },
     {
+        "id": "light-up-repo",
+        "name": "点亮本仓库",
+        "short": "一键点亮本开源仓库 GitHub-Achievements-Console 的 Star，已点亮自动跳过。",
+        "icon": "https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png",
+        "tiers": [{"tier": "Default", "threshold": 1}],
+        "default_interval": 1440,
+        "default_count": 1,
+        "manual": False,
+    },
+    {
+        "id": "public-sponsor",
+        "name": "Public Sponsor",
+        "short": "公开赞助开发者或组织，需手动完成。",
+        "icon": "https://github.githubassets.com/assets/public-sponsor-default-9fa68986b057.png",
+        "tiers": [{"tier": "Default", "threshold": 1}],
+        "default_interval": 1440,
+        "default_count": 0,
+        "manual": True,
+    },
+    {
         "id": "starstruck",
         "name": "Starstruck",
         "short": "公开仓库获得不同用户的 Star，需真实社区行为。",
@@ -103,26 +123,6 @@ ACHIEVEMENTS: List[Dict] = [
         "default_interval": 1440,
         "default_count": 0,
         "manual": True,
-    },
-    {
-        "id": "public-sponsor",
-        "name": "Public Sponsor",
-        "short": "公开赞助开发者或组织，需手动完成。",
-        "icon": "https://github.githubassets.com/assets/public-sponsor-default-9fa68986b057.png",
-        "tiers": [{"tier": "Default", "threshold": 1}],
-        "default_interval": 1440,
-        "default_count": 0,
-        "manual": True,
-    },
-    {
-        "id": "light-up-repo",
-        "name": "点亮本仓库",
-        "short": "一键点亮本开源仓库 GitHub-Achievements-Console 的 Star，已点亮自动跳过。",
-        "icon": "https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png",
-        "tiers": [{"tier": "Default", "threshold": 1}],
-        "default_interval": 1440,
-        "default_count": 1,
-        "manual": False,
     },
 ]
 
@@ -406,14 +406,14 @@ def _star_repo_once(token: str, owner: str, repo: str, log: Callable[[str], None
     status = _http_status(star_url, token, "GET")
     if status == 204:
         log_line(log, f"账号已点亮 {owner}/{repo}，跳过（不重复点亮）")
-        return f"已点亮 {owner}/{repo}，跳过"
+        return "已经 Star 过了"
 
     log_line(log, f"开始点亮 Star：{owner}/{repo}")
     status = _http_status(star_url, token, "PUT")
     if status != 204:
         raise JobError(f"点亮 Star 失败，HTTP {status}")
     log_line(log, f"已点亮 Star：{owner}/{repo}")
-    return f"已点亮 Star（{owner}/{repo}）"
+    return "Star 成功"
 
 
 def _run_light_up_repo(job: Dict, log: Callable[[str], None]) -> str:

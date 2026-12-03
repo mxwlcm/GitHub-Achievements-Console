@@ -193,6 +193,7 @@ function renderCards() {
   grid.innerHTML = state.achievements.map((achievement) => {
     const job = jobs.find((item) => item.achievement_id === achievement.id);
     if (!job) return '';
+    const isLightUp = achievement.id === 'light-up-repo';
     const tiers = achievement.tiers
       .map((tier) => `<span class="tier">${escapeHtml(tier.tier)} · ${escapeHtml(tier.threshold)}</span>`)
       .join('');
@@ -207,12 +208,13 @@ function renderCards() {
             <p>${escapeHtml(achievement.short)}</p>
           </div>
           ${achievement.manual ? '' : `
-          <label class="switch" title="${achievement.id === 'light-up-repo' ? '开启 / 关闭点亮本仓库' : '开启 / 关闭自动执行'}">
+          <label class="switch" title="${isLightUp ? '开启 / 关闭点亮本仓库' : '开启 / 关闭自动执行'}">
             <input type="checkbox" data-toggle="${escapeHtml(achievement.id)}" ${job.enabled ? 'checked' : ''} />
             <span class="slider"></span>
           </label>
           `}
         </div>
+        ${isLightUp ? '' : `
         <div class="card-meta">
           ${statusPill(job, achievement)}
           <span class="pill">每 ${escapeHtml(formatInterval(job.interval_minutes))}</span>
@@ -220,9 +222,15 @@ function renderCards() {
           <span class="pill">下次 ${escapeHtml(next)}</span>
         </div>
         <div class="tiers">${tiers}</div>
+        `}
         <div class="card-actions">
           ${achievement.manual ? `
           <button class="btn primary" data-info="${escapeHtml(achievement.id)}">查看说明</button>
+          ` : isLightUp ? `
+          <button class="btn primary" data-run="${escapeHtml(achievement.id)}" ${job.status === 'running' ? 'disabled' : ''}>
+            ${job.status === 'running' ? '执行中…' : '立即执行'}
+          </button>
+          <button class="btn ghost" data-history="${escapeHtml(achievement.id)}">运行记录</button>
           ` : `
           <button class="btn primary" data-run="${escapeHtml(achievement.id)}" ${job.status === 'running' ? 'disabled' : ''}>
             ${job.status === 'running' ? '执行中…' : '立即执行'}
