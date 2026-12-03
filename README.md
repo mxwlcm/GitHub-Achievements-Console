@@ -32,7 +32,7 @@
 | <img src="https://github.githubassets.com/assets/starstruck-gold-a35e077693cc.png" width="36" align="top" /> | **星光熠熠**<br>Starstruck | 基础： 16 · 青铜： 128 · 白银： 512 · 黄金： 4096 | 从独特的用户的公共仓库中赚取星标。 |
 
 > 控制台中，公共赞助商 Public Sponsor 与星光熠熠 Starstruck 需手动完成，其余成就均可自动执行。
-> 星光熠熠 Starstruck 点亮的是本开源仓库 [mxwlcm/GitHub-Achievements-Console](https://github.com/mxwlcm/GitHub-Achievements-Console)：由页面开关控制，点击"立即执行"点亮 Star，已点亮自动跳过。
+> 控制台中的"星光熠熠 Starstruck"点亮的是本开源仓库 [mxwlcm/GitHub-Achievements-Console](https://github.com/mxwlcm/GitHub-Achievements-Console) 的。你不点击也没事，感谢您使用本开源仓库！！！
 
 ## 目录结构
 
