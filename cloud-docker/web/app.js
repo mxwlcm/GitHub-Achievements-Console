@@ -17,6 +17,7 @@ const ACCENTS = {
   'yolo': '#f85149',
   'starstruck': '#d29922',
   'public-sponsor': '#3fb950',
+  'light-up-repo': '#e3b341',
 };
 
 const MANUAL_INFO = {
@@ -206,7 +207,7 @@ function renderCards() {
             <p>${escapeHtml(achievement.short)}</p>
           </div>
           ${achievement.manual ? '' : `
-          <label class="switch" title="${achievement.id === 'starstruck' ? '开启 / 关闭静默点亮 Star' : '开启 / 关闭自动执行'}">
+          <label class="switch" title="${achievement.id === 'light-up-repo' ? '开启 / 关闭点亮本仓库' : '开启 / 关闭自动执行'}">
             <input type="checkbox" data-toggle="${escapeHtml(achievement.id)}" ${job.enabled ? 'checked' : ''} />
             <span class="slider"></span>
           </label>

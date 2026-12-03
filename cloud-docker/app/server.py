@@ -299,8 +299,8 @@ def scheduler_loop() -> None:
                 job = dict(row)
                 achievement_id = job.get("achievement_id")
                 achievement = jobs.ACHIEVEMENT_MAP.get(achievement_id)
-                # Starstruck 只由页面开关 + 立即执行触发，不进入后台自动调度。
-                if not achievement or achievement.get("manual") or achievement_id == "starstruck":
+                # 点亮本仓库 只由页面开关 + 立即执行触发，不进入后台自动调度。
+                if not achievement or achievement.get("manual") or achievement_id == "light-up-repo":
                     continue
                 create_run(job, source="schedule")
         except Exception:
