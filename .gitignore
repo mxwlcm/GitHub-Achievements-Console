@@ -1,0 +1,35 @@
+# ------------------------------------------------------------
+# GitHub Achievements Docker Panel - Git ignore
+# ------------------------------------------------------------
+
+# 环境变量 / Token / 密钥
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*_token*
+*token*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# 运行数据 / 数据库 / 日志
+data/*.db
+data/*.db-wal
+data/*.db-shm
+cloud-docker/data/*.db
+cloud-docker/data/*.db-wal
+cloud-docker/data/*.db-shm
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

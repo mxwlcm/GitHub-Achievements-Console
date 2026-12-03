@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GitHub 成就控制台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-one"></div>
+  <div class="bg-glow bg-glow-two"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GH</div>
+      <div>
+        <h1>GitHub 成就控制台</h1>
+        <p>achievements-playground · Docker 云服务器版</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status-dot"><i></i> 调度器运行中</span>
+      <button class="btn ghost" id="refreshBtn">刷新</button>
+      <button class="btn ghost" id="profileBtn">账号档案</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">CLOUD CONTROL PANEL</p>
+        <h2>每个成就，独立开关</h2>
+        <p class="intro">开启后按设定间隔自动执行；也可以随时手动执行并查看完整日志。Token 只从容器环境变量读取，不会写入页面或数据库。</p>
+      </div>
+      <div class="hero-stats" id="heroStats"></div>
+    </section>
+
+    <section class="toolbar">
+      <label class="field compact">
+        <span>当前账号档案</span>
+        <select id="profileSelect"></select>
+      </label>
+      <div class="token-summary" id="tokenSummary"></div>
+      <div class="toolbar-spacer"></div>
+      <button class="btn primary" id="runAllBtn">执行当前档案已开启项</button>
+    </section>
+
+    <section class="grid" id="achievementGrid"></section>
+
+    <section class="history">
+      <div class="section-head">
+        <div>
+          <h3>执行记录</h3>
+          <p>最近的任务运行状态，点击可查看日志。</p>
+        </div>
+        <button class="btn ghost small" id="clearHistoryBtn">清空显示</button>
+      </div>
+      <div class="table-wrap">
+        <table id="historyTable">
+          <thead>
+            <tr><th>时间</th><th>档案</th><th>成就</th><th>来源</th><th>状态</th><th>结果</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside class="log-drawer" id="logDrawer">
+    <div class="log-head">
+      <div>
+        <h3>执行日志</h3>
+        <p id="logSubtitle">—</p>
+      </div>
+      <button class="icon-btn" id="closeLogBtn">×</button>
+    </div>
+    <pre id="logContent">选择一条执行记录查看日志…</pre>
+  </aside>
+  <div class="drawer-mask" id="drawerMask"></div>
+
+  <div class="modal" id="jobModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="jobModalTitle">任务配置</h3>
+          <p id="jobModalDesc"></p>
+        </div>
+        <button class="icon-btn" data-close-modal>×</button>
+      </div>
+      <div class="modal-body" id="jobModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn ghost" data-close-modal>取消</button>
+        <button class="btn primary" id="saveJobBtn">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3>账号档案设置</h3>
+          <p>档案只保存环境变量名称，不保存 Token 明文。</p>
+        </div>
+        <button class="icon-btn" data-close-modal>×</button>
+      </div>
+      <div class="modal-body" id="profileModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn ghost" data-close-modal>取消</button>
+        <button class="btn primary" id="saveProfileBtn">保存档案</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="historyModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="historyModalTitle">运行记录</h3>
+          <p id="historyModalDesc">仅显示最近 100 条记录。</p>
+        </div>
+        <button class="icon-btn" data-close-modal>×</button>
+      </div>
+      <div class="modal-body" id="historyModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close-modal>关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="infoModal">
+    <div class="modal-card small">
+      <div class="modal-head">
+        <div>
+          <h3 id="infoModalTitle">成就说明</h3>
+          <p id="infoModalDesc"></p>
+        </div>
+        <button class="icon-btn" data-close-modal>×</button>
+      </div>
+      <div class="modal-body" id="infoModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close-modal>知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="loginModal">
+    <div class="modal-card small">
+      <div class="modal-head">
+        <div>
+          <h3>需要访问密码</h3>
+          <p>请输入 docker-compose 中设置的 ACCESS_PASSWORD。</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>访问密码</span>
+          <input type="password" id="passwordInput" placeholder="ACCESS_PASSWORD" autocomplete="current-password" />
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" id="loginBtn">进入控制台</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
