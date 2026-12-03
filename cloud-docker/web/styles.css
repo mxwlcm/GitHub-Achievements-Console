@@ -128,6 +128,7 @@ button { cursor: pointer; }
 .toolbar-spacer { flex: 1; }
 
 .field { display: flex; flex-direction: column; gap: 7px; }
+[hidden] { display: none !important; }
 .field > span { color: var(--muted); font-size: 12px; }
 .field input, .field select {
   border: 1px solid var(--line);

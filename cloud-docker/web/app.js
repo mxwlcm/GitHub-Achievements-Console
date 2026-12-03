@@ -65,6 +65,44 @@ function fmtTime(value) {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false });
 }
 
+const INTERVAL_PRESETS = [
+  { value: 15, label: '15 分钟' },
+  { value: 60, label: '1 小时' },
+  { value: 300, label: '5 小时' },
+  { value: 720, label: '12 小时' },
+];
+
+function formatInterval(minutes) {
+  const value = Number(minutes);
+  const preset = INTERVAL_PRESETS.find((item) => item.value === value);
+  if (preset) return preset.label;
+  if (!Number.isFinite(value) || value <= 0) return '未设置';
+  if (value % 60 === 0) return `${value / 60} 小时`;
+  return `${value} 分钟`;
+}
+
+function intervalField(name, value) {
+  const current = Number(value);
+  const isPreset = INTERVAL_PRESETS.some((item) => item.value === current);
+  const options = INTERVAL_PRESETS.map((item) => `
+    <option value="${item.value}" ${item.value === current ? 'selected' : ''}>${escapeHtml(item.label)}</option>
+  `).join('');
+  const customOption = isPreset
+    ? '<option value="custom">自定义时间…</option>'
+    : `<option value="custom" selected>自定义（${escapeHtml(formatInterval(current))}）</option>`;
+  return `
+    <label class="field"><span>执行间隔</span>
+      <select data-field="${escapeHtml(name)}" data-interval-select>
+        ${options}${customOption}
+      </select>
+    </label>
+    <label class="field" data-interval-custom ${isPreset ? 'hidden' : ''}>
+      <span>自定义间隔（分钟）</span>
+      <input type="number" min="1" step="1" data-interval-custom-input value="${escapeHtml(current)}" />
+    </label>
+  `;
+}
+
 function toast(message) {
   const el = $('#toast');
   el.textContent = message;
@@ -175,7 +213,7 @@ function renderCards() {
         </div>
         <div class="card-meta">
           ${statusPill(job, achievement)}
-          <span class="pill">每 ${escapeHtml(job.interval_minutes)} 分钟</span>
+          <span class="pill">每 ${escapeHtml(formatInterval(job.interval_minutes))}</span>
           <span class="pill">每次 ${escapeHtml(job.count)} 个</span>
           <span class="pill">下次 ${escapeHtml(next)}</span>
         </div>
@@ -372,7 +410,7 @@ function openJobModal(achievementId) {
     ${textField('目标仓库名称', 'repo', job.repo)}
     ${textField('默认分支', 'branch', job.branch)}
     ${tokenSelect('token_env', job.token_env)}
-    ${textField('执行间隔（分钟）', 'interval_minutes', job.interval_minutes, 'number')}
+    ${intervalField('interval_minutes', job.interval_minutes)}
     ${textField('每次执行数量', 'count', job.count, 'number')}
     ${textField('PR 间隔秒数', 'delay', job.delay, 'number')}
     ${textField('Quickdraw 关闭延迟（秒，3-240）', 'close_delay_seconds', job.close_delay_seconds, 'number')}
@@ -381,6 +419,13 @@ function openJobModal(achievementId) {
     ${tokenSelect('questioner_token_env', job.questioner_token_env)}
     ${tokenSelect('answerer_token_env', job.answerer_token_env)}
   `;
+  const intervalSelect = $('#jobModalBody [data-interval-select]');
+  if (intervalSelect) {
+    intervalSelect.addEventListener('change', () => {
+      const customField = $('#jobModalBody [data-interval-custom]');
+      if (customField) customField.hidden = intervalSelect.value !== 'custom';
+    });
+  }
   $('#jobModal').classList.add('open');
 }
 
@@ -391,6 +436,15 @@ async function saveJob() {
     const field = input.dataset.field;
     payload[field] = input.type === 'number' ? Number(input.value) : input.value;
   });
+  const intervalSelect = $('#jobModalBody [data-interval-select]');
+  if (intervalSelect) {
+    if (intervalSelect.value === 'custom') {
+      const customInput = $('#jobModalBody [data-interval-custom-input]');
+      payload.interval_minutes = Math.max(1, Number(customInput?.value || 1));
+    } else {
+      payload.interval_minutes = Number(intervalSelect.value);
+    }
+  }
   try {
     await api('/api/job', { method: 'POST', body: JSON.stringify(payload) });
     $('#jobModal').classList.remove('open');
