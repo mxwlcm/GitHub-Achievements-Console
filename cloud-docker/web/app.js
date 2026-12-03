@@ -240,7 +240,7 @@ function renderCards() {
           <button class="btn ghost" data-history="${escapeHtml(achievement.id)}">运行记录</button>
           `}
         </div>
-        ${isLightUp ? '' : `
+        ${isLightUp ? '<div class="card-note">&nbsp;</div>' : `
         <div class="card-note" title="${escapeHtml(note)}">${escapeHtml(note)}</div>
         `}
       </article>
