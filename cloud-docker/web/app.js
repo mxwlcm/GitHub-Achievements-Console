@@ -207,8 +207,8 @@ function renderCards() {
             <h3>${escapeHtml(achievement.name)}</h3>
             <p>${escapeHtml(achievement.short)}</p>
           </div>
-          ${achievement.manual ? '' : `
-          <label class="switch" title="${isLightUp ? '开启 / 关闭点亮本仓库' : '开启 / 关闭自动执行'}">
+          ${achievement.manual || isLightUp ? '' : `
+          <label class="switch" title="开启 / 关闭自动执行">
             <input type="checkbox" data-toggle="${escapeHtml(achievement.id)}" ${job.enabled ? 'checked' : ''} />
             <span class="slider"></span>
           </label>
@@ -239,7 +239,9 @@ function renderCards() {
           <button class="btn ghost" data-history="${escapeHtml(achievement.id)}">运行记录</button>
           `}
         </div>
+        ${isLightUp ? '' : `
         <div class="card-note" title="${escapeHtml(note)}">${escapeHtml(note)}</div>
+        `}
       </article>
     `;
   }).join('');
