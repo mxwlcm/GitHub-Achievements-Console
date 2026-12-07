@@ -1,8 +1,8 @@
-# GitHub Achievements Console
+# GitHub 成就控制台
 
 一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 <a href="https://github.com/Nitrovinzleo/achievements-playground" target="_blank" rel="noopener noreferrer">achievements-playground</a> 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
 
-> Token 只从容器环境变量读取，不写入数据库、页面或日志。本仓库不会保存你的Token。
+> Token 仅从容器环境变量读取，不写入数据库、页面或日志。本仓库不会保存你的 Token。
 
 ## 页面预览
 
@@ -15,10 +15,16 @@
 - 每个成就独立配置目标仓库、Token 环境变量名、执行间隔和数量（间隔预设：1 分钟 / 15 分钟 / 1 小时 / 6 小时 / 12 小时 / 24 小时，也支持自定义）
 - 支持手动执行和定时调度
 - 支持运行记录，每个成就只显示最近 100 条
-- “全部档案成功次数”独立累计，不受运行记录清理影响
+-“全部档案成功次数”独立累计，不受运行记录清理影响
 - Token 只显示“已配置 / 未配置”，不显示明文
 - 内置 SQLite 持久化，配置、开关、运行记录和日志保存在数据卷中
 - 批量 PR 的提交编号全局递增，不再每次都生成 `(#1)`；首次运行自动对齐目标仓库最新 PR 号
+
+## 必须填写项
+
+- 在cloud-docker文件夹里面，.env文件填写用户名、仓库以及Token！（自己在服务器操作，避免Token泄露）
+- 如果你下载下来没有 .env 文件，就在cloud-docker文件夹里面自己创建一个（不会的参考.env.example）
+![GitHub Achievements Console 控制面板](assets/console-preview1.jpg)
 
 ## 可获得徽章与等级
 
