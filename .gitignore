@@ -27,6 +27,12 @@ data/*.db-shm
 cloud-docker/data/*.db
 cloud-docker/data/*.db-wal
 cloud-docker/data/*.db-shm
+
+# 批量脚本本地编号状态 / 锁文件
+.achievement_batch_state.json
+.achievement_batch_state.json.tmp
+.achievement_batch.lock
+
 *.log
 
 # 系统文件

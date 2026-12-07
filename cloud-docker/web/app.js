@@ -67,6 +67,7 @@ function fmtTime(value) {
 }
 
 const INTERVAL_PRESETS = [
+  { value: 1, label: '1 分钟' },
   { value: 15, label: '15 分钟' },
   { value: 60, label: '1 小时' },
   { value: 360, label: '6 小时' },
@@ -135,6 +136,11 @@ function showLogin() {
 async function load(showMessage = false) {
   try {
     state = await api('/api/state');
+    // 恢复上次选择的账号档案（localStorage 记忆，刷新后不回落到账号 A）。
+    if (!currentProfile) {
+      const saved = localStorage.getItem('currentProfile');
+      if (saved && state.profiles.some((p) => p.id === saved)) currentProfile = saved;
+    }
     if (!currentProfile || !state.profiles.some((p) => p.id === currentProfile)) {
       currentProfile = state.profiles[0]?.id || null;
     }
@@ -427,8 +433,8 @@ function openJobModal(achievementId) {
     ${textField('每次执行数量', 'count', job.count, 'number')}
     ${textField('PR 间隔秒数', 'delay', job.delay, 'number')}
     ${textField('Quickdraw 关闭延迟（秒，3-240）', 'close_delay_seconds', job.close_delay_seconds, 'number')}
-    ${textField('共同作者用户名', 'co_author_name', job.co_author_name)}
-    ${textField('共同作者 noreply 邮箱', 'co_author_email', job.co_author_email)}
+    ${textField('共同作者用户名（留空自动取对方账号）', 'co_author_name', job.co_author_name)}
+    ${textField('共同作者 noreply 邮箱（留空自动生成）', 'co_author_email', job.co_author_email)}
     ${tokenSelect('questioner_token_env', job.questioner_token_env)}
     ${tokenSelect('answerer_token_env', job.answerer_token_env)}
   `;
@@ -532,6 +538,7 @@ $('#refreshBtn').addEventListener('click', () => load(true));
 $('#profileBtn').addEventListener('click', openProfileModal);
 $('#profileSelect').addEventListener('change', (event) => {
   currentProfile = event.target.value;
+  localStorage.setItem('currentProfile', currentProfile);
   render();
 });
 $('#runAllBtn').addEventListener('click', runAllEnabled);

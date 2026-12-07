@@ -7,12 +7,15 @@ Features:
 - Optional Co-authored-by trailer support to advance Pair Extraordinaire simultaneously.
 - Live profile check option (--stop-on-gold) that stops automatically as soon as Pull Shark Gold unlocks.
 - Uses GITHUB_TOKEN env var, --token argument, or Git Credential Manager automatically.
+- Commit/branch numbers use a persistent global counter instead of resetting to #1 on every run.
+  The first run seeds the counter from the latest PR number in the target repository.
 
 Usage:
     python scripts/pull-shark-batch.py --owner YOUR_USER --repo YOUR_REPO --count 50
     python scripts/pull-shark-batch.py --owner YOUR_USER --repo YOUR_REPO --count 100 \
         --coauthor-name FriendHandle --coauthor-email "12345+FriendHandle@users.noreply.github.com" \
         --stop-on-gold
+    python scripts/pull-shark-batch.py --owner YOUR_USER --repo YOUR_REPO --count 1 --start-index 1964
 """
 
 import argparse
@@ -24,6 +27,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
+from pathlib import Path
 
 
 TASK_CATALOG = [
@@ -38,6 +42,12 @@ TASK_CATALOG = [
     ("feat", "cli", "display progress bar toward next achievement tier", "cli/ui", "py"),
     ("fix", "state", "handle utf-8 bom when loading persisted state json", "src/storage", "ts"),
 ]
+
+SOURCE_ROOT = Path(__file__).resolve().parent.parent
+STATE_PATH = SOURCE_ROOT / ".achievement_batch_state.json"
+LOCK_PATH = SOURCE_ROOT / ".achievement_batch.lock"
+LOCK_TIMEOUT_SECONDS = 60
+LOCK_STALE_SECONDS = 600
 
 
 def resolve_token(cli_token):
@@ -71,6 +81,101 @@ def api_call(url, headers, method="GET", body=None):
         return json.loads(resp.read().decode("utf-8"))
 
 
+class BatchLock:
+    """Cross-platform file lock for serializing counter allocation."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self._acquired = False
+
+    def __enter__(self) -> "BatchLock":
+        deadline = time.time() + LOCK_TIMEOUT_SECONDS
+        while True:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                try:
+                    os.write(fd, str(os.getpid()).encode("utf-8"))
+                finally:
+                    os.close(fd)
+                self._acquired = True
+                return self
+            except FileExistsError:
+                try:
+                    age = time.time() - self.path.stat().st_mtime
+                except OSError:
+                    age = 0
+                if age > LOCK_STALE_SECONDS:
+                    try:
+                        self.path.unlink()
+                    except OSError:
+                        pass
+                    continue
+                if time.time() >= deadline:
+                    raise RuntimeError(f"等待批量任务锁超时: {self.path}")
+                time.sleep(0.2)
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        if self._acquired:
+            try:
+                self.path.unlink()
+            except OSError:
+                pass
+            self._acquired = False
+
+
+def load_state() -> dict:
+    if not STATE_PATH.exists():
+        return {}
+    try:
+        data = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_state(state: dict) -> None:
+    tmp_path = STATE_PATH.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, STATE_PATH)
+
+
+def state_key(owner: str, repo: str, branch: str) -> str:
+    return f"{owner}/{repo}:{branch}"
+
+
+def fetch_latest_pr_number(owner: str, repo: str, headers: dict) -> int:
+    try:
+        pulls = api_call(
+            f"https://api.github.com/repos/{owner}/{repo}/pulls"
+            "?state=all&sort=created&direction=desc&per_page=1",
+            headers,
+        )
+        if isinstance(pulls, list) and pulls:
+            return int(pulls[0].get("number") or 0)
+    except Exception as exc:
+        print(f"WARN: 无法读取最新 PR 号，改用本地计数: {exc}", file=sys.stderr)
+    return 0
+
+
+def allocate_start_index(owner, repo, branch, count, headers, explicit_start=None) -> int:
+    key = state_key(owner, repo, branch)
+    with BatchLock(LOCK_PATH):
+        state = load_state()
+        if explicit_start is not None:
+            start = max(1, int(explicit_start))
+        else:
+            entry = state.get(key)
+            if isinstance(entry, dict) and entry.get("next_index"):
+                start = int(entry["next_index"])
+            else:
+                latest = fetch_latest_pr_number(owner, repo, headers)
+                start = latest + 1
+                print(f"首次运行：以最新 PR #{latest} 为基准，起始编号为 #{start}")
+        state[key] = {"next_index": start + count}
+        save_state(state)
+        return start
+
+
 def check_pull_shark_gold(owner):
     url = f"https://github.com/{owner}?tab=achievements"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -96,6 +201,7 @@ def main():
     parser.add_argument("--coauthor-name", default=None, help="Optional co-author GitHub handle")
     parser.add_argument("--coauthor-email", default=None, help="Optional co-author GitHub noreply email")
     parser.add_argument("--stop-on-gold", action="store_true", help="Check profile every 5 PRs and stop once Pull Shark Gold unlocks")
+    parser.add_argument("--start-index", type=int, default=None, help="Override the first batch index (default: persistent counter or latest PR + 1)")
     args = parser.parse_args()
 
     token = resolve_token(args.token)
@@ -113,23 +219,32 @@ def main():
     merged_count = 0
     consecutive_errors = 0
 
-    print(f"=== Starting batch run on {args.owner}/{args.repo} (max {args.count} PRs) ===")
+    start_index = allocate_start_index(
+        args.owner, args.repo, args.branch, args.count, headers, args.start_index
+    )
+    end_index = start_index + args.count - 1
+
+    print(
+        f"=== Starting batch run on {args.owner}/{args.repo} "
+        f"(max {args.count} PRs, batch items #{start_index}-#{end_index}) ==="
+    )
 
     for i in range(1, args.count + 1):
-        commit_type, scope, desc, folder, ext = TASK_CATALOG[(i - 1) % len(TASK_CATALOG)]
+        batch_index = start_index + i - 1
+        commit_type, scope, desc, folder, ext = TASK_CATALOG[(batch_index - 1) % len(TASK_CATALOG)]
         ts_suffix = int(time.time()) % 100000
 
-        commit_msg = f"{commit_type}({scope}): {desc} (#{i})"
+        commit_msg = f"{commit_type}({scope}): {desc} (#{batch_index})"
         if args.coauthor_name and args.coauthor_email:
             commit_msg += f"\n\nCo-authored-by: {args.coauthor_name} <{args.coauthor_email}>"
 
         pr_title = f"{commit_type}({scope}): {desc}"
-        file_path = f"{folder}/batch_{ts_suffix}_{i}.{ext}"
-        branch_name = f"{commit_type}/{scope}-b{i}-{ts_suffix}"
+        file_path = f"{folder}/batch_{ts_suffix}_{batch_index}.{ext}"
+        branch_name = f"{commit_type}/{scope}-b{batch_index}-{ts_suffix}"
         file_content = (
             f"# Module: {scope}\n"
             f"# Type: {commit_type}\n"
-            f"# Batch Item: #{i}\n"
+            f"# Batch Item: #{batch_index}\n"
             f"# Timestamp: {time.strftime('%Y-%m-%dT%H:%M:%SZ')}\n"
         )
 
@@ -138,7 +253,7 @@ def main():
             if i % 25 == 0:
                 rl = api_call("https://api.github.com/rate_limit", headers)
                 remaining = rl["rate"]["remaining"]
-                print(f"[Checkpoint #{i}] API Rate limit remaining: {remaining}/5000")
+                print(f"[Checkpoint #{batch_index}] API Rate limit remaining: {remaining}/5000")
                 if remaining < 150:
                     print("Rate limit safety buffer reached (<150). Stopping cleanly.")
                     break
@@ -213,7 +328,7 @@ def main():
             if merged:
                 merged_count += 1
                 consecutive_errors = 0
-                print(f"[{merged_count}/{args.count}] Merged PR #{pr['number']} ({pr_title})")
+                print(f"[{merged_count}/{args.count}] Merged PR #{pr['number']} (batch #{batch_index}, {pr_title})")
 
                 if args.stop_on_gold and merged_count % 5 == 0:
                     if check_pull_shark_gold(args.owner):
@@ -224,14 +339,14 @@ def main():
 
         except urllib.error.HTTPError as e:
             consecutive_errors += 1
-            print(f"HTTP {e.code} on item #{i}", file=sys.stderr)
+            print(f"HTTP {e.code} on item #{batch_index}", file=sys.stderr)
             if e.code in (403, 429) or consecutive_errors >= 5:
                 print("Stopping cleanly due to rate limit or repeated errors.", file=sys.stderr)
                 break
             time.sleep(5)
         except Exception as e:
             consecutive_errors += 1
-            print(f"Error on item #{i}: {e}", file=sys.stderr)
+            print(f"Error on item #{batch_index}: {e}", file=sys.stderr)
             if consecutive_errors >= 5:
                 break
             time.sleep(5)

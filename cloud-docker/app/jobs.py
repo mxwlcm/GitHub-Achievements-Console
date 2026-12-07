@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import time
@@ -20,6 +21,8 @@ from typing import Callable, Dict, List, Optional
 
 SOURCE_ROOT = Path(os.getenv("SOURCE_ROOT", str(Path(__file__).resolve().parent.parent.parent)))
 BATCH_SCRIPT = SOURCE_ROOT / "scripts" / "pull-shark-batch.py"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data")))
+DB_PATH = DATA_DIR / "state.db"
 GITHUB_API = "https://api.github.com"
 GITHUB_GRAPHQL = f"{GITHUB_API}/graphql"
 
@@ -197,6 +200,41 @@ def _graphql(token: str, query: str, variables: Optional[Dict] = None) -> Dict:
     return result.get("data", {})
 
 
+def _auto_coauthor(job: Dict, token: str, log: Callable[[str], None]) -> "tuple[str, str]":
+    """未配置共同作者时，自动交叉配置：取另一个账号档案的 owner，并查询其 GitHub noreply 邮箱。"""
+    profile_id = (job.get("profile_id") or "").strip()
+    other_owner = ""
+    try:
+        conn = sqlite3.connect(str(DB_PATH), timeout=15)
+        conn.row_factory = sqlite3.Row
+        try:
+            row = conn.execute(
+                "SELECT owner FROM profiles WHERE id <> ? ORDER BY id LIMIT 1",
+                (profile_id,),
+            ).fetchone()
+            if row:
+                other_owner = (row["owner"] or "").strip()
+        finally:
+            conn.close()
+    except Exception as exc:
+        raise JobError(f"自动获取共同作者失败（读取数据库）: {exc}") from exc
+
+    if not other_owner:
+        raise JobError(
+            "Pair Extraordinaire 需要配置共同作者名称和 noreply 邮箱，"
+            "或确保另一个账号档案的 owner 已正确配置"
+        )
+
+    user = _http_json(f"{GITHUB_API}/users/{other_owner}", token)
+    login = (user.get("login") or other_owner).strip()
+    uid = user.get("id")
+    if not uid:
+        raise JobError(f"无法获取 {other_owner} 的 GitHub ID，请手动配置共同作者邮箱")
+    email = f"{uid}+{login}@users.noreply.github.com"
+    log_line(log, f"未手动配置共同作者，已自动交叉配置: {login} <{email}>")
+    return login, email
+
+
 def _run_batch(job: Dict, log: Callable[[str], None], coauthor: bool) -> str:
     token = token_from_env(job.get("token_env"), "主账号 Token")
     if not BATCH_SCRIPT.exists():
@@ -224,7 +262,8 @@ def _run_batch(job: Dict, log: Callable[[str], None], coauthor: bool) -> str:
         name = (job.get("co_author_name") or "").strip()
         email = (job.get("co_author_email") or "").strip()
         if not name or not email:
-            raise JobError("Pair Extraordinaire 需要配置共同作者名称和 noreply 邮箱")
+            # 留空时自动交叉配置：共同作者 = 另一个账号档案的 owner + 其 noreply 邮箱。
+            name, email = _auto_coauthor(job, token, log)
         cmd += ["--coauthor-name", name, "--coauthor-email", email]
 
     env = os.environ.copy()
