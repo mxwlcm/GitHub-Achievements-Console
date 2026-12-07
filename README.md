@@ -1,4 +1,4 @@
-# GitHub 成就控制台
+ GitHub 成就控制台
 
 一个可直接部署到云服务器的 GitHub Achievements 自动化控制面板。它把 <a href="https://github.com/Nitrovinzleo/achievements-playground" target="_blank" rel="noopener noreferrer">achievements-playground</a> 的脚本封装成 Docker 容器，并提供中文可视化页面，用来管理成就任务、运行开关、执行间隔和运行日志。
 
@@ -42,6 +42,7 @@
 
 > 控制台中，公共赞助商 Public Sponsor 与星光熠熠 Starstruck 需手动完成，其余成就均可自动执行。
 > 控制台中的"星光熠熠 Starstruck"点亮的是本开源仓库 <a href="https://github.com/mxwlcm/GitHub-Achievements-Console" target="_blank" rel="noopener noreferrer">mxwlcm/GitHub-Achievements-Console</a> 的。你不点击也没事，感谢您使用本开源仓库！！！
+> 控制台中，银河大脑 Galaxy Brain  需要开启仓库讨论功能！！！
 
 ## 目录结构
 
@@ -74,7 +75,7 @@ bash deploy.sh   # 一键停止 + 重建 + 启动，无需进入 cloud-docker �
 cd cloud-docker
 docker compose down
 docker compose up -d --build
-```
+
 
 日常更新代码后，只需重新执行 `bash deploy.sh` 即可。
 
