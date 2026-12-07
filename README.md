@@ -20,11 +20,13 @@
 - 内置 SQLite 持久化，配置、开关、运行记录和日志保存在数据卷中
 - 批量 PR 的提交编号全局递增，不再每次都生成 `(#1)`；首次运行自动对齐目标仓库最新 PR 号
 
-## 必须填写项
+## 必填项
 
 - 在cloud-docker文件夹里面，.env文件填写用户名、仓库以及Token！（自己在服务器操作，避免Token泄露）
 - 如果你下载下来没有 .env 文件，就在cloud-docker文件夹里面自己创建一个（不会的参考.env.example）
-![GitHub Achievements Console 控制面板](assets/console-preview1.jpg)
+
+## 必填预览
+![GitHub Achievements Console 控制面板](assets/console-preview1.png)
 
 ## 可获得徽章与等级
 
